@@ -6,10 +6,9 @@
 
 [Read the engineering case study →](https://vvhuy298.github.io/sponsor-activation/)
 
-![One winner in 10 parallel redeems](https://img.shields.io/badge/10%20parallel%20redeems-1%20winner-eb6c36?style=flat-square)
-![Cap of 5 held under 20 parallel claims](https://img.shields.io/badge/20%20claims%2C%20cap%205-5%20coupons-2d3142?style=flat-square)
-![1,086 tests recorded on 3 Sep 2026](https://img.shields.io/badge/tests%20recorded-1%2C086-2f6f4e?style=flat-square)
-![55 of 97 migrations](https://img.shields.io/badge/migrations%20I%20wrote-55%20of%2097-4f5d75?style=flat-square)
+![10 parallel redeems, 1 winner: regression checks on local Postgres](https://img.shields.io/badge/10%20parallel%20redeems-1%20winner%20%C2%B7%20regression%20checks-eb6c36?style=flat-square)
+![20 claims against a cap of 5, 5 coupons: regression checks on local Postgres](https://img.shields.io/badge/20%20claims%2C%20cap%205-5%20coupons%20%C2%B7%20regression%20checks-2d3142?style=flat-square)
+![Test count 1,086, recorded on 3 Sep 2026](https://img.shields.io/badge/test%20count-1%2C086%20%C2%B7%203%20Sep%202026-2f6f4e?style=flat-square)
 
 </div>
 
@@ -17,11 +16,13 @@
 
 **Status:** Verified locally; cloud rollout and venue testing were still open at my last commit.
 
+**My role:** My part: the schema, the issue, redeem and invalidate functions, the abuse limits, the audit design, the CI and deploy workflows and the specification set (55 of 97 migrations, Not verified). The team's part: a second engineer extended the product from October 2026, with team scoping, surveys, password sign-in and batch redemption. The full breakdown is in [the case study](https://vvhuy298.github.io/sponsor-activation/#role).
+
 > This repository is the public write-up of a system I worked on for a sports club's sponsor campaigns. I designed and wrote the data model, the coupon and abuse-control logic and the specifications, and a second engineer extended the product after October 2026. Source code, customer and sponsor details are not published. The system was verified locally; the cloud rollout and venue tests were still open at my last commit.
 
-## The problem
+## What the campaign had to get right
 
-A fan watches a sponsor video, opens the sponsor's link, signs in with an emailed six-digit code and receives a coupon worth JPY 500 by default, capped at 200 per sponsor. Staff redeem it at the counter by QR code or a six-digit code. Three constraints shape the design. Video completion, link clicks and session identity all come from an untrusted browser. Up to about 2,000 fans can share one venue network address. Counter staff share phones and one login.
+A fan watches a sponsor video, opens the sponsor's link, signs in with an emailed six-digit code and receives a coupon worth JPY 500 by default, capped at 200 per sponsor. Staff redeem it at the counter by QR code or a six-digit code. Three constraints shape the design. Video completion, link clicks and session identity all come from an untrusted browser. Up to about 2,000 fans can share one venue network address (Design target). Counter staff share phones and one login.
 
 ## The approach
 
@@ -34,7 +35,7 @@ Every write goes through a thin route that derives the actor from a server-side 
 | **Issue function** | One transaction locks the session and account rows, binds the session to the first claiming account, checks that a link click follows the video completion, and raises the sponsor counter with the cap in the WHERE clause. |
 | **Redeem statement** | A single conditional update with a date and status guard handles both fan self-use and staff redemption on the same row. Only one request updates the row. A concurrent request affects zero rows and the route then reports why. |
 | **Identity pricing** | Creating a new anonymous session costs quota. A refused session row is deleted and the counter is kept. |
-| **Abuse limits** | Email-code quotas per client and email, quota ceilings sized for a shared venue address, HMAC-named buckets so no address is stored. |
+| **Abuse limits** | Email-code quotas per client and email, quota ceilings sized for a shared venue address (Design target), HMAC-named buckets so no address is stored. |
 | **Audit** | Append-only audit table with an insert trigger that rejects restricted personal-data keys such as `ip`, `email` and `token` in the metadata. The state change, event and audit row execute in one statement. |
 
 ## Claim flow
@@ -58,15 +59,15 @@ Every write goes through a thin route that derives the actor from a server-side 
 
 ## Engineering highlights
 
-- A claim requires a `view_end` event followed by a `cta_click` for the exact link, plus at least `min(70 s, 80% of the video)` since the earliest `play_start`, and it fails closed. The 70 s ceiling is the specification's value for a 90 s video. The 80% rule keeps a short video from making the gate unreachable.
+- A claim requires a `view_end` event followed by a `cta_click` for the exact link, plus at least `min(70 s, 80% of the video)` (Design target) since the earliest `play_start`, and it fails closed. The 70 s ceiling is the specification's value for a 90 s video. The 80% rule keeps a short video from making the gate unreachable.
 - A trigger makes the session-to-account binding immutable, so one video view cannot fund many coupons on one phone.
 - Discount, minimum purchase and terms are copied onto the coupon at issue, because an early review showed that editing a sponsor's discount would otherwise rewrite coupons already issued.
 - Fallback codes use three random bytes, reject values of 16,000,000 and above, take the rest modulo 1,000,000, and rely on an advisory lock and a unique constraint as the last guard.
-- Reporting and quota limits: the report labels funnel numbers as sessions rather than unique fans, and the proposal documents what the quotas do not stop.
+- Reporting and quota limits: the report labels funnel numbers as sessions rather than unique fans, and the case study documents what the quotas do not stop.
 
-## Verification
+## Tests and what they cover
 
-On 3 September 2026 the suite had 931 unit tests, 155 integration tests, 54 local browser tests, 16 production-mode browser tests and 12 device-matrix checks. I did not re-run them for this write-up. Concurrency tests ran against a local Postgres instance: 20 claims against a cap of 5, 10 staff redeems of one coupon, a fan against staff, two sessions of one account and 20 replays of a completion. Migration round trips are covered by 20 test files, 18 of which I added first.
+On 3 September 2026 the suite had 931 unit tests, 155 integration tests, 54 local browser tests, 16 production-mode browser tests and 12 device-matrix checks (Test count, historical snapshot). I did not re-run them for this write-up. Concurrency tests ran against a local Postgres instance: 20 claims against a cap of 5, 10 staff redeems of one coupon, a fan against staff, two sessions of one account and 20 replays of a completion (Regression checks). Migration round trips are covered by 20 test files (Test count), 18 of which I added first.
 
 ## Stack
 

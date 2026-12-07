@@ -96,18 +96,19 @@ footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule);
 <h1>One coupon per fan, redeemed exactly once</h1>
 <p class="note" style="margin:0 0 14px"><b>Status:</b> Verified locally; cloud rollout and venue testing were still open at my last commit.</p>
 <p class="lede">A design for match-day sponsor campaigns. A fan watches a sponsor video, opens the sponsor's link, signs in with an emailed code and receives a coupon that belongs to their account. Staff redeem it at the counter by QR code or a six-digit code. Eligibility is decided in a single database transaction, redemption in a single statement, and abuse limits are sized for a crowd sharing one network address.</p>
+<p class="note" style="margin:0 0 14px"><b>My role:</b> My part: the schema, the issue, redeem and invalidate functions, the abuse limits, the audit design, the CI and deploy workflows and the specification set (55 of 97 migrations). The team's part: a second engineer extended the product from October 2026, with team scoping, surveys, password sign-in and batch redemption (42 of the 97 migrations). The full breakdown is in <a href="#role">My role</a>.</p>
 
 <section class="stats" aria-label="Key figures">
-  <div class="stat"><div class="v accent">10 → 1</div><div class="k">Parallel staff redeems of one coupon, one wins</div></div>
-  <div class="stat"><div class="v">20 → 5</div><div class="k">Parallel claims, cap of 5, coupons issued</div></div>
-  <div class="stat"><div class="v">5 / 5 min</div><div class="k">Email-code requests per client and email</div></div>
-  <div class="stat"><div class="v">55 of 97</div><div class="k">Migrations in the repo that I wrote</div></div>
-  <div class="stat"><div class="v">1,086</div><div class="k">Unit plus integration tests recorded on 3 Sep 2026</div></div>
+  <div class="stat"><div class="v accent">10 → 1</div><div class="k">Parallel staff redeems of one coupon, one wins · Regression checks, local Postgres</div></div>
+  <div class="stat"><div class="v">20 → 5</div><div class="k">Parallel claims, cap of 5, coupons issued · Regression checks, local Postgres</div></div>
+  <div class="stat"><div class="v">5 / 5 min</div><div class="k">Email-code requests per client and email · Design target</div></div>
+  <div class="stat"><div class="v">55 of 97</div><div class="k">Migrations in the repo that I wrote · Not verified</div></div>
+  <div class="stat"><div class="v">1,086</div><div class="k">Unit plus integration tests recorded on 3 Sep 2026 · Test count, historical snapshot</div></div>
 </section>
 
-<h2 id="problem"><span class="n">01</span>The problem</h2>
+<h2 id="problem"><span class="n">01</span>What the campaign had to get right</h2>
 <p>Sponsors fund the campaign, and fans earn a merchandise coupon. A fan watches a vertical sponsor video of up to 90 seconds, opens one of the sponsor's links, signs in with a six-digit code sent by email, and receives a merchandise coupon. The default is JPY 500, capped at 200 coupons per sponsor. At the counter, staff scan the QR code on the fan's phone or type a six-digit code when the camera fails, then confirm. Campaign managers configure everything and export reports for the sponsors.</p>
-<p>Because each coupon has cash value, most of the engineering is in handling untrusted input and concurrency. Watching and tapping happen in an anonymous browser that makes up its own session ID for free. Up to about 2,000 fans can sit behind one venue network address, which is the peak the quotas are sized for. Counter staff share phones and one login. Sponsors read the report numbers and may dispute them.</p>
+<p>Because each coupon has cash value, most of the engineering is in handling untrusted input and concurrency. Watching and tapping happen in an anonymous browser that makes up its own session ID for free. Up to about 2,000 fans can sit behind one venue network address (Design target), which is the peak the quotas are sized for. Counter staff share phones and one login. Sponsors read the report numbers and may dispute them.</p>
 <p>Video completion, link click and session identity all arrive from the same untrusted browser, so the server has to price or re-check each of them.</p>
 <p>The system has to hold five invariants.</p>
 <ul>
@@ -118,7 +119,7 @@ footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule);
   <li>The numbers a sponsor receives agree with what happened at the counter.</li>
 </ul>
 
-<h2 id="goals"><span class="n">02</span>Design goals</h2>
+<h2 id="goals"><span class="n">02</span>Rules the system must keep</h2>
 <div class="cards">
   <div class="card"><h3><span class="dot accent"></span>Rules live in the database</h3><p>Routes validate the request and work out who is asking. The decision to issue or redeem is a single Postgres function, so a route, a test and a one-off script all get the same answer.</p></div>
   <div class="card"><h3><span class="dot ink"></span>Ownership by account</h3><p>The first version tied a coupon to a browser session ID. Session IDs cost nothing to mint, so the coupon now belongs to a signed-in account and a unique constraint says so.</p></div>
@@ -356,7 +357,7 @@ footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule);
 </div>
 <figcaption>The issue function receives an account ID taken from the cookie, a session ID, a link ID and a fresh coupon ID. It returns a coupon, nothing, or a refusal.</figcaption>
 </figure>
-<p>Before the function runs, the route has already done the cheap work in a fixed order: same-origin check, strict body schema, the consent and name check (HTTP 403 when onboarding is incomplete), a quota of 20 claims per minute per client and account, a lookup of the link, a campaign status and expiry check in Japan Standard Time, the watch-time gate, and the session mint gate described in section 06. A request that fails an early step leaves nothing behind in the database.</p>
+<p>Before the function runs, the route has already done the cheap work in a fixed order: same-origin check, strict body schema, the consent and name check (HTTP 403 when onboarding is incomplete), a quota of 20 claims per minute per client and account (Design target), a lookup of the link, a campaign status and expiry check in Japan Standard Time, the watch-time gate, and the session mint gate described in section 06. A request that fails an early step leaves nothing behind in the database.</p>
 <ul>
   <li>Order is proved by timestamps: the function needs one <code>view_end</code> event for the session and sponsor, and a <code>cta_click</code> event for this exact link with a later time. The write path for <code>cta_click</code> already refuses an event when no <code>view_end</code> exists, so the second check is a backstop.</li>
   <li>A retry returns the same coupon: if the account already holds this sponsor's coupon, the function returns it with <code>already_issued = true</code> before it looks at any evidence.</li>
@@ -364,7 +365,7 @@ footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule);
   <li>The link opens in a new tab with the opener cleared, and the click is stored before the redirect leaves the site. Recording the click proves the fan tapped the link and says nothing about what they read on the sponsor's site.</li>
 </ul>
 
-<h2 id="issue"><span class="n">05</span>Deep dive: the issue transaction</h2>
+<h2 id="issue"><span class="n">05</span>Issuing a coupon safely</h2>
 <p>This function went through the largest change of my work. In the first version the coupon was keyed by browser session. The function returned the session's existing coupon, or took a counter slot and inserted a new row in one statement. When I moved ownership to accounts (migration committed 18 August 2026) I rewrote it around locks and a binding step. The current shape, as I would write it in pseudocode:</p>
 <pre>lock the session row
 lock the account row
@@ -382,30 +383,30 @@ one statement:
   insert the coupon with value and terms copied from the sponsor and expiry from the campaign
   insert the "issued" event and the audit row</pre>
 <ul>
-  <li>Lock order: the session row is locked first and the account row second. The campaign row is locked before the status is read. That lock first appears in a migration I committed on 14 September 2026, and the migration gives no reason. A second tab of the same account either waits on the account row or finds the first tab's coupon. The integration test fires two sessions of one account at once and expects exactly one coupon, one counter increment and one <code>issued</code> event.</li>
-  <li>Enforcing the cap: the counter is raised by a single <code>update</code> with <code>issued_count &lt; cap</code> in its WHERE clause. Postgres locks the sponsor row for the duration, so concurrent claimants queue on it, and each one that finds the cap reached gets zero rows back. There is no separate read of the count to go stale. The test runs 20 accounts in parallel against a cap of 5 and checks 5 coupons, a counter of 5 and one <code>issued</code> event per coupon.</li>
+  <li>Lock order: the session row is locked first and the account row second. The campaign row is locked before the status is read. That lock first appears in a migration I committed on 14 September 2026, and the migration gives no reason. A second tab of the same account either waits on the account row or finds the first tab's coupon. The integration test fires two sessions of one account at once and expects exactly one coupon, one counter increment and one <code>issued</code> event (Regression checks, local Postgres).</li>
+  <li>Enforcing the cap: the counter is raised by a single <code>update</code> with <code>issued_count &lt; cap</code> in its WHERE clause. Postgres locks the sponsor row for the duration, so concurrent claimants queue on it, and each one that finds the cap reached gets zero rows back. There is no separate read of the count to go stale. The test runs 20 accounts in parallel against a cap of 5 and checks 5 coupons (Regression checks, local Postgres), a counter of 5 and one <code>issued</code> event per coupon.</li>
   <li>One-time binding: the first account to claim with a session binds that session to itself. A different account arriving with the same session is refused, and a trigger rejects any later change to a bound session, even from the service role. Without it one video view could pay for as many coupons as there are accounts on the phone. A second account has to rotate to a fresh session and watch again.</li>
   <li>Terms on the coupon: discount, minimum purchase, terms text and expiry are copied onto the coupon at issue. An early review finding was that a manager who edits a sponsor's discount rewrites every coupon already issued. The scenario in the migration: 10 coupons used at JPY 500, the discount edited to 800, and the sponsor's CSV jumps from 5,000 to 8,000.</li>
   <li>Final guards in the schema: <code>unique (sponsor_id, fan_user_id)</code> backs the idempotency, and a check constraint on the coupon rows keeps status and actor columns consistent (section 08).</li>
 </ul>
 
-<h2 id="identity"><span class="n">06</span>Deep dive: pricing anonymous identity</h2>
+<h2 id="identity"><span class="n">06</span>Putting a cost on anonymous sessions</h2>
 <p>Watching is anonymous on purpose, so the browser's session ID can never prove a person. What I could do was make each new identity cost something and make each completion count once.</p>
 <h3>The watch-time gate</h3>
 <p>The gate compares the clock with the earliest <code>play_start</code> stored for the session and sponsor. It passes when the difference is at least <code>min(70 s, 80% of the video length)</code>, with a floor of one second, so a 60 second clip needs 48 seconds. The 70 s ceiling is the value the specification fixed against the 90 second sponsor video. The 80% rule is in my first commit, and the comment above it gives the reason: an admin can set a 30 second video, and with a flat 70 s nobody could ever get a coupon, so the ceiling is lowered only when the video is shorter. I did not record why 70 rather than 72. It fails closed on a lookup error, an unparsable time and a start time in the future. In production the client's "skip" flag is ignored, and an unset or unknown <code>APP_ENV</code> is treated as production. The gate only measures the delay between two events the client sends, as the limits section says.</p>
 <h3>Completions counted once</h3>
-<p>The first version inserted a new row for every <code>view_end</code> post, and the report counted rows, so 20 replays produced 20 completions on a sponsor report. I added a partial unique index on <code>(fan_session_id, sponsor_id)</code> for <code>view_end</code> only. The route catches the unique violation and answers 200, so a flaky-network retry looks like success. The new test posts the same completion 20 times and expects one row.</p>
+<p>The first version inserted a new row for every <code>view_end</code> post, and the report counted rows, so 20 replays produced 20 completions on a sponsor report. I added a partial unique index on <code>(fan_session_id, sponsor_id)</code> for <code>view_end</code> only. The route catches the unique violation and answers 200, so a flaky-network retry looks like success. The new test (Regression checks) posts the same completion 20 times and expects one row.</p>
 <p>The migration header is blunt about the limit: the index raises the price of a fake completion to two requests and a new session ID, and it does not close the hole, because the session ID is minted by the client. The actual rate limit is the cost of minting a new session.</p>
 <h3>The mint gate</h3>
 <p>That price is <code>upsert_fan_session_gated</code>. My first version inserted the session row and let the application charge the quota afterwards. When the quota refused, the row stayed. That caused two problems. Each refused request still wrote a row, so the table could grow at the attacker's request rate. Worse, the refused ID was now an existing session, and an existing session is never charged. An attacker could fire 200 IDs during a refusal window and spend them for free a minute later.</p>
 <p>The fix is one function. It inserts the session, tells an insert from an update with <code>xmax = 0</code>, charges the counter only for inserts, and deletes the row it just created when the count exceeds the limit. The counter stays raised. Rolling the call back would also roll back the increment, and then nobody would ever reach the limit. Existing sessions are not charged, so a fan who watches several videos does not use up their own quota. The old function is dropped in the same migration, and a <code>DO</code> block raises if it still exists, because a shorter signature tends to get called again.</p>
-<p>The hard ceiling is 20,000 new sessions per client address per minute. At a shared venue address that only guards against floods. Per-person limits come from account ownership and the per-sponsor cap.</p>
+<p>The hard ceiling is 20,000 new sessions per client address per minute (Design target). At a shared venue address that only guards against floods. Per-person limits come from account ownership and the per-sponsor cap.</p>
 <h3>Reporting the funnel</h3>
 <p>The funnel view counts distinct sessions for visits, plays and completions, and the report labels them as sessions. <code>page_view</code> and <code>play_start</code> keep every raw row, because the browser anti-drain test back-dates a <code>play_start</code> with a direct insert and a unique index would break it. The view counts distinct sessions instead, so inflating those two numbers takes new sessions, which the mint gate prices. The security report accepts that completions and link clicks can still be generated within the quotas.</p>
 
 <h2 id="otp"><span class="n">07</span>Deep dive: email codes and abuse limits</h2>
 <p>The OTP request leaves from a server action, so the managed auth service sees the host's address and never the fan's. Every per-IP limit it applies is one budget for the whole venue. Its default of 30 sign-in requests per 5 minutes per IP runs out around the 31st fan, and one attacker can spend the budget for everyone.</p>
-<p>On 17 September 2026 I changed the local auth configuration and wrote down the reasoning next to each number.</p>
+<p>On 17 September 2026 I changed the local auth configuration and wrote down the reasoning next to each number. All values in the next table are configured limits (Design target), not measurements.</p>
 <div class="table-wrap">
 <table>
   <colgroup><col style="width:46%"><col style="width:27%"><col></colgroup>
@@ -427,7 +428,7 @@ one statement:
   <li><code>otp-request</code>: 5 per 5 minutes per client address and email, plus a flood bucket of 6,000 per address.</li>
   <li><code>otp-verify</code>: 10 per 5 minutes per client address and email, plus 10,000 per address.</li>
 </ul>
-<p>A code is guessable only in the sense of 1 in a million. With 10 attempts per window and a 600 second life, one client and email pair can try about 20 codes before the code dies, roughly 2 in 100,000. The key is the pair, so an attacker with many addresses multiplies that number. A quota on the email alone would stop it, and it would also let anyone lock a fan out. I kept the pair and recorded the weakness.</p>
+<p>A code is guessable only in the sense of 1 in a million. With 10 attempts per window and a 600 second life, one client and email pair can try about 20 codes before the code dies, roughly 2 in 100,000 (Estimate). The key is the pair, so an attacker with many addresses multiplies that number. A quota on the email alone would stop it, and it would also let anyone lock a fan out. I kept the pair and recorded the weakness.</p>
 <p>The same commit retuned the other quotas for a shared address. Buckets are named by an HMAC of the key, kind and value, so no address or email is stored.</p>
 <div class="table-wrap">
 <table>
@@ -444,7 +445,7 @@ one statement:
   </tbody>
 </table>
 </div>
-<p class="note">Source: the quota constants before and after the 17 September 2026 commit. The IP column is derived from an assumed peak of 2,000 fans. No venue measurement backs that peak.</p>
+<p class="note">Source: the quota constants before and after the 17 September 2026 commit. The IP column is derived from an assumed peak of 2,000 fans. No venue measurement backs that peak. All figures in the table are Design target values.</p>
 <h3>A counter that guessers could outrun</h3>
 <p>The login back-off first read the failure count in one query, verified the password, and then raised the count. Ten parallel requests all read the same old count, all got the same short delay and all verified at full speed, so an attacker got as many unthrottled guesses as they could send in parallel. I added <code>consume_rate_limit</code>, which returns the count from the same <code>insert ... on conflict do update ... returning</code> statement, so the delay is derived from the value that this request just produced. The login quota counts failures only, keyed by email, because staff share a network and one typist should not lock a counter for the shift.</p>
 <h3>The counter I deleted</h3>
@@ -534,8 +535,8 @@ one statement:
 </figure>
 <p>Redemption is one SQL statement built from common table expressions. The first expression checks that the actor is an active staff member or manager. The second maps the client's <code>qr</code> or <code>manual</code> to <code>staff_qr</code> or <code>staff_manual</code>, and anything else maps to nothing. The third is the <code>update</code>, which matches only a coupon with <code>status = 'issued'</code> and a JST date no later than its expiry. The event row and the audit row are inserted from the rows the update returned. A request that loses a race re-evaluates the WHERE clause after the winner commits, finds a used coupon and returns zero rows.</p>
 <ul>
-  <li>A check constraint allows a used coupon to carry exactly one of <code>redeemed_by</code> (staff) or <code>used_by_fan_user_id</code> (the owner), and the fan column must equal the coupon's owner. An integration test tries five contradictory updates and expects check-violation 23514 for each.</li>
-  <li>The owner can confirm use on their own phone in front of staff, through <code>use_coupon_by_fan</code>, which is its own function with the same shape, so the fan and the counter can race on one coupon. A test fires both at the same coupon and expects one winner, one actor column set and one <code>used</code> event. Another test sends 10 staff requests for one coupon and expects one success.</li>
+  <li>A check constraint allows a used coupon to carry exactly one of <code>redeemed_by</code> (staff) or <code>used_by_fan_user_id</code> (the owner), and the fan column must equal the coupon's owner. An integration test tries five contradictory updates and expects check-violation 23514 for each (Regression checks).</li>
+  <li>The owner can confirm use on their own phone in front of staff, through <code>use_coupon_by_fan</code>, which is its own function with the same shape, so the fan and the counter can race on one coupon. A test fires both at the same coupon and expects one winner, one actor column set and one <code>used</code> event. Another test sends 10 staff requests for one coupon and expects one success (Regression checks, local Postgres).</li>
   <li>After a zero-row result the route reads the coupon again and answers <code>ALREADY_USED</code> (409, with the time), <code>EXPIRED</code>, <code>INVALID</code> or <code>NOT_FOUND</code>, and writes a <code>redeem_attempt_failed</code> event. That is what the losing screen shows.</li>
   <li>The staff request path runs the origin check, the active staff or manager role in the staff session, a quota of 120 per minute per client and staff account, a coupon ID pattern check, a team scope check that the other engineer added later (a coupon outside the staff member's teams answers 404), then a strict body. The QR holds only the app URL and the coupon ID. The scanner accepts a bare ID or a URL on the app's own origin with a <code>cp</code> parameter, and returns nothing for anything else.</li>
   <li>The first version drew six-digit fallback codes from a sequence starting at 1. I replaced it on 24 September 2026. The function takes three random bytes, throws away values of 16,000,000 and above, and takes the rest modulo 1,000,000. Because 16,000,000 is exactly 16 times 1,000,000, every code is equally likely. An advisory lock serialises code allocation, and the unique constraint stays as the last guard, as the migration comment says. The code only finds a coupon. Staff authentication is still required.</li>
@@ -585,13 +586,13 @@ one statement:
 </table>
 </div>
 
-<h2 id="verification"><span class="n">11</span>How it is verified</h2>
+<h2 id="verification"><span class="n">11</span>Tests and what they cover</h2>
 <div class="cards">
-  <div class="card"><h3><span class="dot accent"></span>Recorded totals</h3><p>The security report I wrote on 3 September 2026 records 931 unit tests in 94 files, 155 integration tests in 31 files, 54 local browser tests, 16 production-mode browser tests and 12 device-matrix checks, plus lint, typecheck, dependency audit and build. I did not re-run them for this page.</p></div>
-  <div class="card"><h3><span class="dot ink"></span>Races fired at the real database</h3><p>The integration tests call the functions in parallel against a local Supabase stack: 20 claims against a cap of 5, 10 staff redeems of one coupon, a fan against staff, two sessions of one account, 20 replays of a completion. Eight tests pin the mint gate, including the two regressions from the first version.</p></div>
-  <div class="card"><h3><span class="dot"></span>Migration round trips</h3><p>The repository has 20 round-trip test files, 18 of which I added first. I spot-checked two while writing this page: they apply the down script, take a JSON fingerprint of the schema, apply the up script again and compare. They run only when an environment flag allows destructive tests.</p></div>
+  <div class="card"><h3><span class="dot accent"></span>Recorded totals</h3><p>The security report I wrote on 3 September 2026 records 931 unit tests in 94 files, 155 integration tests in 31 files, 54 local browser tests, 16 production-mode browser tests and 12 device-matrix checks (Test count, historical snapshot), plus lint, typecheck, dependency audit and build. I did not re-run them for this page.</p></div>
+  <div class="card"><h3><span class="dot ink"></span>Races fired at the real database</h3><p>The integration tests call the functions in parallel against a local Supabase stack: 20 claims against a cap of 5, 10 staff redeems of one coupon, a fan against staff, two sessions of one account, 20 replays of a completion (Regression checks). Eight tests (Test count) pin the mint gate, including the two regressions from the first version.</p></div>
+  <div class="card"><h3><span class="dot"></span>Migration round trips</h3><p>The repository has 20 round-trip test files (Test count), 18 of which I added first. I spot-checked two while writing this page: they apply the down script, take a JSON fingerprint of the schema, apply the up script again and compare. They run only when an environment flag allows destructive tests.</p></div>
 </div>
-<p>At the latest commit the repository holds about 2,200 unit and contract test cases in 287 files, about 260 integration cases in 59 files and about 100 browser tests in 30 specs. I counted <code>test(</code> and <code>it(</code> calls, so parameterised cases count once, and the totals include the second engineer's work. By first-added commit, I wrote 51 of the 59 integration files and 28 of the 30 browser specs.</p>
+<p>At the latest commit the repository holds about 2,200 unit and contract test cases in 287 files, about 260 integration cases in 59 files and about 100 browser tests in 30 specs (Test count, includes the second engineer's work). I counted <code>test(</code> and <code>it(</code> calls, so parameterised cases count once, and the totals include the second engineer's work. By first-added commit, I wrote 51 of the 59 integration files and 28 of the 30 browser specs.</p>
 <p>The integration helpers refuse to run SQL unless the Docker endpoint is the project's own local context. Test users must be registered as disposable identities before a cleanup will delete them.</p>
 
 <h2 id="role"><span class="n">12</span>My role</h2>
@@ -610,7 +611,7 @@ one statement:
 <ul>
   <li><b>Client-reported events.</b> The browser reports video completion and link clicks. The watch-time gate proves that two events were some seconds apart. A scripted client can still produce them within the quotas, and the funnel records events from browsers and says nothing about how many people watched.</li>
   <li><b>The OTP quota is per client address and email.</b> A distributed attacker multiplies the guess budget, and the hosted auth limits and CAPTCHA settings are the next layer. I did not inspect them.</li>
-  <li><b>The 2,000-fan peak is a design figure.</b> No measurement from a real venue backs it. The issue function locks the campaign row, so claims on one campaign queue behind each other, and I have not measured how that behaves at that peak or tried an alternative.</li>
+  <li><b>The 2,000-fan peak is a design figure (Design target).</b> No measurement from a real venue backs it. The issue function locks the campaign row, so claims on one campaign queue behind each other, and I have not measured how that behaves at that peak or tried an alternative.</li>
   <li><b>A coupon is spent by whoever shows it.</b> The QR and code are not bound to a device. Counter staff and the fan's confirmation are the control.</li>
   <li><b>The code allocation loop has no attempt limit.</b> It retries until it finds an unused code, and codes are never recycled, so a database holding close to a million coupons would make it spin. The design ceiling is 2,000 coupons per campaign.</li>
   <li><b>Failed redemption attempts are logged after the fact.</b> The route writes the <code>redeem_attempt_failed</code> event outside the transaction. If that insert fails, only a log line remains.</li>
