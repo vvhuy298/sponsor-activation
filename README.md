@@ -4,7 +4,7 @@
 
 **A match-day sponsor campaign app where a coupon is issued once per fan account, only after a video and a sponsor link, and redeemed exactly once at the counter.**
 
-[Read the full technical proposal →](https://vvhuy298.github.io/sponsor-activation/)
+[Read the engineering case study →](https://vvhuy298.github.io/sponsor-activation/)
 
 ![One winner in 10 parallel redeems](https://img.shields.io/badge/10%20parallel%20redeems-1%20winner-eb6c36?style=flat-square)
 ![Cap of 5 held under 20 parallel claims](https://img.shields.io/badge/20%20claims%2C%20cap%205-5%20coupons-2d3142?style=flat-square)
@@ -14,6 +14,8 @@
 </div>
 
 ---
+
+**Status:** Verified locally; cloud rollout and venue testing were still open at my last commit.
 
 > This repository is the public write-up of a system I worked on for a sports club's sponsor campaigns. I designed and wrote the data model, the coupon and abuse-control logic and the specifications, and a second engineer extended the product after October 2026. Source code, customer and sponsor details are not published. The system was verified locally; the cloud rollout and venue tests were still open at my last commit.
 
@@ -74,7 +76,7 @@ On 3 September 2026 the suite had 931 unit tests, 155 integration tests, 54 loca
 
 | Path | What |
 |---|---|
-| [`docs/index.html`](docs/index.html) | The full technical proposal, published with GitHub Pages |
+| [`docs/index.html`](docs/index.html) | The full engineering case study, published with GitHub Pages |
 | [`docs/diagrams/`](docs/diagrams) | Diagram images used above |
 
 ---

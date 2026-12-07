@@ -92,8 +92,9 @@ footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule);
 <body>
 <main class="wrap">
 
-<p class="eyebrow">Technical proposal · Coupon issuance and redemption</p>
+<p class="eyebrow">Engineering case study · Coupon issuance and redemption</p>
 <h1>One coupon per fan, redeemed exactly once</h1>
+<p class="note" style="margin:0 0 14px"><b>Status:</b> Verified locally; cloud rollout and venue testing were still open at my last commit.</p>
 <p class="lede">A design for match-day sponsor campaigns. A fan watches a sponsor video, opens the sponsor's link, signs in with an emailed code and receives a coupon that belongs to their account. Staff redeem it at the counter by QR code or a six-digit code. Eligibility is decided in a single database transaction, redemption in a single statement, and abuse limits are sized for a crowd sharing one network address.</p>
 
 <section class="stats" aria-label="Key figures">
@@ -619,7 +620,7 @@ one statement:
   <li><b>Not done at my last commit:</b> cloud rollout of the account-owned schema, real email delivery through the mail relay, hosted rate-limit settings, and a test on the venue network with counter devices. The security report lists eight sign-off conditions and does not claim production readiness. They include a verified pre-cutover backup before the reset, a green gate on the exact release commit, real email delivery through custom SMTP, and a test on venue Wi-Fi with counter devices. Data retention length, export procedure and a named support owner were still open.</li>
 </ul>
 
-<footer>Sponsor Activation · technical proposal · © 2026 Huy Văn · CC BY 4.0</footer>
+<footer>Sponsor Activation · engineering case study · © 2026 Huy Văn · CC BY 4.0</footer>
 </main>
 
 </body>
