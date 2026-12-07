@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sponsor Activation</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --paper: #f5f5f5; --paper-2: #ececec; --card: #ffffff;
+  --ink: #2d3142; --muted: #4f5d75; --soft: #7a8399;
+  --rule: rgba(45,49,66,0.12); --rule-solid: #bfc0c0;
+  --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.08); --link: #2e5aa8;
+  --sans: 'Geist', system-ui, -apple-system, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+}
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 var(--sans); overflow-wrap: break-word; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 56px 24px 72px; }
+.eyebrow { font: 500 11px/1.4 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+h1 { font: 400 clamp(34px, 5vw, 54px)/1.08 var(--serif); letter-spacing: -.02em; margin: 0 0 18px; max-width: 20ch; }
+.lede { font-size: 19px; line-height: 1.6; color: var(--muted); max-width: 62ch; margin: 0 0 36px; }
+h2 { font: 400 32px/1.15 var(--serif); letter-spacing: -.01em; margin: 72px 0 8px; display: flex; gap: 14px; align-items: baseline; }
+h2 .n { font: 500 12px var(--mono); letter-spacing: .12em; color: var(--accent); }
+h3 { font: 600 17px/1.4 var(--sans); margin: 28px 0 8px; }
+p { margin: 0 0 14px; max-width: 72ch; }
+.sub { color: var(--muted); margin-bottom: 22px; }
+ul { margin: 0 0 16px; padding-left: 20px; max-width: 72ch; }
+li { margin: 0 0 8px; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--paper-2); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+pre { font: 13px/1.6 var(--mono); background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; overflow-x: auto; margin: 0 0 16px; }
+b, strong { font-weight: 600; }
+
+.stats { display: grid; grid-template-columns: 1.15fr 1fr 1fr 0.9fr 1.05fr; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); }
+.stat { padding: 18px 20px; border-left: 1px solid var(--rule); }
+.stat:first-child { border-left: 0; }
+.stat .v { font: 400 36px/1 var(--serif); letter-spacing: -.02em; }
+.stat .v.accent { color: var(--accent); }
+.stat .k { font: 500 10px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+
+.cards { display: grid; gap: 14px; grid-template-columns: 1.1fr 1fr 0.9fr; margin: 18px 0; }
+.cards.two { grid-template-columns: 1.1fr 0.9fr; }
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 20px; }
+.card h3 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.card p, .card li { font-size: 15px; }
+.card p:last-child, .card ul:last-child { margin-bottom: 0; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.accent { background: var(--accent); }
+.dot.ink { background: var(--ink); }
+
+figure { margin: 22px 0 10px; }
+.diagram-container { width: 100%; overflow-x: auto; background: var(--paper); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.diagram-container svg { display: block; width: 100%; }
+.scroll-hint { display: none; font: 500 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); margin: 0 0 6px; }
+@media (max-width: 1100px) { .scroll-hint { display: block; } }
+figcaption { font: italic 400 16px/1.5 var(--serif); color: var(--muted); margin-top: 10px; max-width: 80ch; }
+
+.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; margin: 18px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.6; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-top: 1px solid var(--rule); overflow-wrap: break-word; }
+thead th { border-top: 0; font: 500 10.5px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); }
+th[scope=row] { font-weight: 600; }
+td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tr.total td, tr.total th { font-weight: 600; border-top: 1px solid var(--rule-solid); }
+.note { font-size: 13.5px; color: var(--soft); max-width: 80ch; }
+.callout { border-left: 2px solid var(--accent); padding: 4px 0 4px 18px; margin: 22px 0; font: italic 400 21px/1.45 var(--serif); color: var(--ink); max-width: 60ch; }
+footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule); font: 12px var(--mono); color: var(--soft); }
+
+@media (max-width: 860px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat { border-left: 0; border-top: 1px solid var(--rule); }
+  .stat:nth-child(-n+2) { border-top: 0; }
+  .stat:nth-child(even) { border-left: 1px solid var(--rule); }
+  .cards, .cards.two { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 32px 16px 48px; }
+  h2 { font-size: 27px; margin-top: 56px; }
+  .lede { font-size: 17px; }
+}
+@media print {
+  body { background: #fff; }
+  .diagram-container { overflow: visible; }
+  .diagram-container svg { min-width: 0 !important; }
+  h2, figure, .card, tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<p class="eyebrow">Technical proposal · Coupon issuance and redemption</p>
+<h1>One coupon per fan, redeemed exactly once</h1>
+<p class="lede">A design for match-day sponsor campaigns. A fan watches a sponsor video, opens the sponsor's link, signs in with an emailed code and receives a coupon that belongs to their account. Staff redeem it at the counter by QR code or a six-digit code. Eligibility is decided in a single database transaction, redemption in a single statement, and abuse limits are sized for a crowd sharing one network address.</p>
+
+<section class="stats" aria-label="Key figures">
+  <div class="stat"><div class="v accent">10 → 1</div><div class="k">Parallel staff redeems of one coupon, one wins</div></div>
+  <div class="stat"><div class="v">20 → 5</div><div class="k">Parallel claims, cap of 5, coupons issued</div></div>
+  <div class="stat"><div class="v">5 / 5 min</div><div class="k">Email-code requests per client and email</div></div>
+  <div class="stat"><div class="v">55 of 97</div><div class="k">Migrations in the repo that I wrote</div></div>
+  <div class="stat"><div class="v">1,086</div><div class="k">Unit plus integration tests recorded on 3 Sep 2026</div></div>
+</section>
+
+<h2 id="problem"><span class="n">01</span>The problem</h2>
+<p>Sponsors fund the campaign, and fans earn a merchandise coupon. A fan watches a vertical sponsor video of up to 90 seconds, opens one of the sponsor's links, signs in with a six-digit code sent by email, and receives a merchandise coupon. The default is JPY 500, capped at 200 coupons per sponsor. At the counter, staff scan the QR code on the fan's phone or type a six-digit code when the camera fails, then confirm. Campaign managers configure everything and export reports for the sponsors.</p>
+<p>Because each coupon has cash value, most of the engineering is in handling untrusted input and concurrency. Watching and tapping happen in an anonymous browser that makes up its own session ID for free. Up to about 2,000 fans can sit behind one venue network address, which is the peak the quotas are sized for. Counter staff share phones and one login. Sponsors read the report numbers and may dispute them.</p>
+<p>Video completion, link click and session identity all arrive from the same untrusted browser, so the server has to price or re-check each of them.</p>
+<p>The system has to hold five invariants.</p>
+<ul>
+  <li>A coupon appears only after the fan completed the video and then opened the sponsor link, in that order.</li>
+  <li>One account holds at most one coupon per sponsor, however many tabs, browsers or retries are involved.</li>
+  <li>A sponsor's cap holds when many claims arrive in the same moment.</li>
+  <li>A coupon is used once, by exactly one actor: its owner or a staff member.</li>
+  <li>The numbers a sponsor receives agree with what happened at the counter.</li>
+</ul>
+
+<h2 id="goals"><span class="n">02</span>Design goals</h2>
+<div class="cards">
+  <div class="card"><h3><span class="dot accent"></span>Rules live in the database</h3><p>Routes validate the request and work out who is asking. The decision to issue or redeem is a single Postgres function, so a route, a test and a one-off script all get the same answer.</p></div>
+  <div class="card"><h3><span class="dot ink"></span>Ownership by account</h3><p>The first version tied a coupon to a browser session ID. Session IDs cost nothing to mint, so the coupon now belongs to a signed-in account and a unique constraint says so.</p></div>
+  <div class="card"><h3><span class="dot"></span>Limits sized for a shared address</h3><p>Fans and staff share one NAT, so an IP quota identifies nobody. IP-based limits are sized only to absorb the peak from one shared address. Enforcement is per account and per coupon.</p></div>
+</div>
+<div class="cards two">
+  <div class="card"><h3><span class="dot ink"></span>Every change leaves a trace</h3><p>State change, coupon event and audit row are written by the same SQL statement, so they commit together or not at all. No raw IP address and no email address reaches a business table.</p></div>
+  <div class="card"><h3><span class="dot"></span>Reversal needs a manager and a reason</h3><p>Invalidating or reinstating a coupon is a manager action with a required reason, checked inside the function as well as in the route.</p></div>
+</div>
+
+<h2 id="architecture"><span class="n">03</span>Architecture</h2>
+<p class="sub">Every write goes through a Next.js route that validates the body, derives the actor from a server-side cookie and calls a Postgres function with the service role, so browsers never access the database directly.</p>
+<figure>
+<p class="scroll-hint" aria-hidden="true">Scroll sideways to see the full diagram →</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1060 530" style="min-width:1060px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Sponsor activation architecture</title>
+  <desc id="arch-desc">Fans and staff reach Next.js routes over HTTPS. The routes call Postgres functions with a service role, ask a managed auth service for email codes that a mail relay delivers, and sign upload URLs for object storage.</desc>
+  <defs>
+    <marker id="arch-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+    <marker id="arch-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+  <line x1="220" y1="215" x2="328" y2="215" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <rect x="244" y="195" width="36" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="248" y="204" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">HTTPS</text>
+  <line x1="220" y1="295" x2="328" y2="295" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <rect x="240" y="275" width="68" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="244" y="284" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">STAFF LOGIN</text>
+  <line x1="440" y1="188" x2="440" y2="116" stroke="#4f5d75" stroke-width="1.2" marker-start="url(#arch-arrow)" marker-end="url(#arch-arrow)"/>
+  <rect x="448" y="144" width="116" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="452" y="153" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">OTP REQUEST · VERIFY</text>
+  <line x1="552" y1="82" x2="698" y2="82" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arch-arrow)"/>
+  <rect x="594" y="62" width="52" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="598" y="71" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">OTP MAIL</text>
+  <line x1="552" y1="250" x2="698" y2="250" stroke="#eb6c36" stroke-width="1.4" marker-start="url(#arch-arrow-accent)" marker-end="url(#arch-arrow-accent)"/>
+  <rect x="578" y="230" width="94" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="582" y="239" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">SERVICE-ROLE RPC</text>
+  <line x1="440" y1="312" x2="440" y2="384" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arch-arrow)"/>
+  <rect x="448" y="340" width="100" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="452" y="349" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">SIGNED UPLOAD URL</text>
+  <g>
+    <rect x="40" y="183" width="180" height="64" rx="6" fill="#f5f5f5"/>
+    <rect x="40" y="183" width="180" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
+    <rect x="48" y="189" width="34" height="12" rx="2" fill="none" stroke="rgba(122,131,153,0.5)" stroke-width="0.8"/>
+    <text x="65" y="198" fill="#7a8399" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+    <text x="130" y="219" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Fans</text>
+    <text x="130" y="235" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">browser · anonymous video</text>
+  </g>
+  <g>
+    <rect x="40" y="263" width="180" height="64" rx="6" fill="#f5f5f5"/>
+    <rect x="40" y="263" width="180" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
+    <rect x="48" y="269" width="34" height="12" rx="2" fill="none" stroke="rgba(122,131,153,0.5)" stroke-width="0.8"/>
+    <text x="65" y="278" fill="#7a8399" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+    <text x="130" y="299" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Staff and managers</text>
+    <text x="130" y="315" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">counter phone · back office</text>
+  </g>
+  <g>
+    <rect x="330" y="190" width="220" height="120" rx="6" fill="#f5f5f5"/>
+    <rect x="330" y="190" width="220" height="120" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+    <rect x="338" y="196" width="28" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/>
+    <text x="352" y="205" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+    <text x="440" y="226" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Next.js routes</text>
+    <text x="440" y="242" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">same-origin · role guard</text>
+    <text x="440" y="256" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">strict schemas · rate quotas</text>
+    <text x="440" y="270" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">derives owner and actor</text>
+  </g>
+  <g>
+    <rect x="700" y="190" width="260" height="120" rx="6" fill="#f5f5f5"/>
+    <rect x="700" y="190" width="260" height="120" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.2"/>
+    <rect x="708" y="196" width="24" height="12" rx="2" fill="none" stroke="rgba(235,108,54,0.5)" stroke-width="0.8"/>
+    <text x="720" y="205" fill="#eb6c36" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+    <text x="830" y="226" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Postgres</text>
+    <text x="830" y="242" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">locked functions · constraints</text>
+    <text x="830" y="256" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">RLS · append-only audit</text>
+    <text x="830" y="270" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">rate buckets · KPI views</text>
+  </g>
+  <g>
+    <rect x="330" y="50" width="220" height="64" rx="6" fill="#f5f5f5"/>
+    <rect x="330" y="50" width="220" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+    <rect x="338" y="56" width="34" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.3)" stroke-width="0.8"/>
+    <text x="355" y="65" fill="#7a8399" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AUTH</text>
+    <text x="440" y="86" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Managed auth</text>
+    <text x="440" y="102" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">email OTP · sessions</text>
+  </g>
+  <g>
+    <rect x="700" y="50" width="260" height="64" rx="6" fill="#f5f5f5"/>
+    <rect x="700" y="50" width="260" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+    <rect x="708" y="56" width="34" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.3)" stroke-width="0.8"/>
+    <text x="725" y="65" fill="#7a8399" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MAIL</text>
+    <text x="830" y="86" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Mail relay</text>
+    <text x="830" y="102" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">SMTP · six-digit code</text>
+  </g>
+  <g>
+    <rect x="330" y="386" width="220" height="64" rx="6" fill="#f5f5f5"/>
+    <rect x="330" y="386" width="220" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+    <rect x="338" y="392" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.3)" stroke-width="0.8"/>
+    <text x="358" y="401" fill="#7a8399" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+    <text x="440" y="422" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Object storage</text>
+    <text x="440" y="438" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">sponsor video · logos</text>
+  </g>
+  <line x1="40" y1="486" x2="1020" y2="486" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+  <text x="40" y="510" fill="#2d3142" font-size="8" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+  <rect x="104" y="501" width="14" height="10" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36"/>
+  <text x="124" y="510" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Where the rules are enforced</text>
+  <rect x="287" y="501" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142"/>
+  <text x="307" y="510" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Application</text>
+  <rect x="386" y="501" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)"/>
+  <text x="406" y="510" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Managed service</text>
+  <rect x="505" y="501" width="14" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399"/>
+  <text x="525" y="510" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">People</text>
+  <line x1="580" y1="506" x2="600" y2="506" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <text x="608" y="510" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Request</text>
+  <line x1="668" y1="506" x2="688" y2="506" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arch-arrow)"/>
+  <text x="696" y="510" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Async or side channel</text>
+</svg>
+</div>
+<figcaption>The routes handle validation and identity only. The tables, constraints and functions on the right of the diagram enforce the business rules.</figcaption>
+</figure>
+
+<div class="cards">
+  <div class="card"><h3><span class="dot ink"></span>Routes</h3><p>Next.js App Router on Vercel. Each cookie-backed mutation checks the request origin. Each route reads a body of at most 4 KB against a strict schema (the limit is the default of the shared body reader, and I did not record a payload sizing behind it), takes the fan, staff member or manager from a cookie and applies a rate quota. Fan, staff and admin sessions use separate cookies, and a manager signs in again to use the staff screens.</p></div>
+  <div class="card"><h3><span class="dot accent"></span>Database</h3><p>Postgres on Supabase. All privileges on application tables are revoked from the public API roles. Functions that change coupon state are <code>security definer</code> with a fixed search path and can be executed only by the service role.</p></div>
+  <div class="card"><h3><span class="dot"></span>Delivery</h3><p>Pushing to the <code>release</code> branch starts a deploy job behind a protected environment: a dry run of the migrations, the migrations, the Vercel deploy and a smoke request. CI runs lint, typecheck, unit tests and a production dependency audit on every other push.</p></div>
+</div>
+
+<h2 id="claim-flow"><span class="n">04</span>The claim flow</h2>
+<p class="sub">Four events happen in the browser or the mail inbox. The fifth step, the issue function, is where the decision is made.</p>
+<figure>
+<p class="scroll-hint" aria-hidden="true">Scroll sideways to see the full diagram →</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1060 572" style="min-width:1060px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="claim-title claim-desc">
+  <title id="claim-title">Coupon claim flow</title>
+  <desc id="claim-desc">A fan completes the video, opens the sponsor link, signs in with an email code, and then one database transaction locks the session and account rows, binds the session, checks the evidence order, and issues the coupon or returns nothing or a refusal.</desc>
+  <defs>
+    <marker id="claim-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+    <marker id="claim-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+  <line x1="230" y1="96" x2="301" y2="96" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#claim-arrow)"/>
+  <line x1="493" y1="96" x2="564" y2="96" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#claim-arrow)"/>
+  <line x1="756" y1="96" x2="827" y2="96" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#claim-arrow)"/>
+  <line x1="924" y1="136" x2="924" y2="200" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#claim-arrow)"/>
+  <rect x="932" y="160" width="63" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="936" y="169" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">ACCOUNT ID</text>
+  <line x1="920" y1="300" x2="920" y2="408" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#claim-arrow-accent)"/>
+  <rect x="928" y="345" width="110" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="932" y="354" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">ROW + EVENT + AUDIT</text>
+  <path d="M 618 226 L 168 226 Q 160 226 160 234 L 160 408" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#claim-arrow)"/>
+  <rect x="240" y="206" width="285" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="244" y="215" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">EVIDENCE MISSING OR SESSION BOUND TO ANOTHER ACCOUNT</text>
+  <path d="M 618 266 L 488 266 Q 480 266 480 274 L 480 408" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#claim-arrow)"/>
+  <rect x="488" y="330" width="100" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="492" y="339" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">CAP · KILL SWITCH</text>
+  <g>
+    <rect x="40" y="56" width="190" height="80" rx="6" fill="#f5f5f5"/>
+    <rect x="40" y="56" width="190" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+    <rect x="48" y="62" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/>
+    <text x="68" y="71" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EVENT</text>
+    <text x="135" y="92" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Video started</text>
+    <text x="135" y="108" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">play_start event</text>
+    <text x="135" y="122" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">earliest one counts</text>
+  </g>
+  <g>
+    <rect x="303" y="56" width="190" height="80" rx="6" fill="#f5f5f5"/>
+    <rect x="303" y="56" width="190" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+    <rect x="311" y="62" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/>
+    <text x="331" y="71" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EVENT</text>
+    <text x="398" y="92" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Video completed</text>
+    <text x="398" y="108" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">view_end · accepted once</text>
+    <text x="398" y="122" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">waits min(70 s, 80% of video)</text>
+  </g>
+  <g>
+    <rect x="566" y="56" width="190" height="80" rx="6" fill="#f5f5f5"/>
+    <rect x="566" y="56" width="190" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+    <rect x="574" y="62" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/>
+    <text x="594" y="71" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EVENT</text>
+    <text x="661" y="92" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Sponsor link opened</text>
+    <text x="661" y="108" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">cta_click event</text>
+    <text x="661" y="122" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">must come after view_end</text>
+  </g>
+  <g>
+    <rect x="829" y="56" width="190" height="80" rx="6" fill="#f5f5f5"/>
+    <rect x="829" y="56" width="190" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+    <rect x="837" y="62" width="34" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.3)" stroke-width="0.8"/>
+    <text x="854" y="71" fill="#7a8399" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AUTH</text>
+    <text x="924" y="92" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Email code</text>
+    <text x="924" y="108" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">six-digit OTP</text>
+    <text x="924" y="122" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">resolves one account</text>
+  </g>
+  <g>
+    <rect x="620" y="202" width="400" height="96" rx="6" fill="#f5f5f5"/>
+    <rect x="620" y="202" width="400" height="96" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.2"/>
+    <rect x="628" y="208" width="28" height="12" rx="2" fill="none" stroke="rgba(235,108,54,0.5)" stroke-width="0.8"/>
+    <text x="642" y="217" fill="#eb6c36" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RPC</text>
+    <text x="820" y="238" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Issue function, one transaction</text>
+    <text x="820" y="254" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">lock session row, then account row</text>
+    <text x="820" y="268" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">bind session · check evidence order</text>
+    <text x="820" y="282" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">counter below cap · insert coupon</text>
+  </g>
+  <g>
+    <rect x="40" y="410" width="240" height="80" rx="6" fill="#f5f5f5"/>
+    <rect x="40" y="410" width="240" height="80" rx="6" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
+    <text x="160" y="446" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Refused</text>
+    <text x="160" y="462" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">route answers INVALID (400)</text>
+    <text x="160" y="476" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">no evidence · other account</text>
+  </g>
+  <g>
+    <rect x="360" y="410" width="240" height="80" rx="6" fill="#f5f5f5"/>
+    <rect x="360" y="410" width="240" height="80" rx="6" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
+    <text x="480" y="446" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">No row returned</text>
+    <text x="480" y="462" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">route answers CAP_REACHED</text>
+    <text x="480" y="476" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">cap · kill switch · not live</text>
+  </g>
+  <g>
+    <rect x="820" y="410" width="200" height="80" rx="6" fill="#f5f5f5"/>
+    <rect x="820" y="410" width="200" height="80" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+    <text x="920" y="446" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Coupon issued</text>
+    <text x="920" y="462" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">or the existing one</text>
+    <text x="920" y="476" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">returned on a retry</text>
+  </g>
+  <line x1="40" y1="522" x2="1020" y2="522" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+  <text x="40" y="546" fill="#2d3142" font-size="8" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+  <rect x="104" y="537" width="14" height="10" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36"/>
+  <text x="124" y="546" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Single transaction</text>
+  <rect x="238" y="537" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142"/>
+  <text x="258" y="546" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Recorded event</text>
+  <rect x="352" y="537" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)"/>
+  <text x="372" y="546" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Managed sign-in</text>
+  <rect x="471" y="537" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75"/>
+  <text x="491" y="546" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Result</text>
+  <rect x="546" y="537" width="14" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399"/>
+  <text x="566" y="546" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Refusal</text>
+</svg>
+</div>
+<figcaption>The issue function receives an account ID taken from the cookie, a session ID, a link ID and a fresh coupon ID. It returns a coupon, nothing, or a refusal.</figcaption>
+</figure>
+<p>Before the function runs, the route has already done the cheap work in a fixed order: same-origin check, strict body schema, the consent and name check (HTTP 403 when onboarding is incomplete), a quota of 20 claims per minute per client and account, a lookup of the link, a campaign status and expiry check in Japan Standard Time, the watch-time gate, and the session mint gate described in section 06. A request that fails an early step leaves nothing behind in the database.</p>
+<ul>
+  <li>Order is proved by timestamps: the function needs one <code>view_end</code> event for the session and sponsor, and a <code>cta_click</code> event for this exact link with a later time. The write path for <code>cta_click</code> already refuses an event when no <code>view_end</code> exists, so the second check is a backstop.</li>
+  <li>A retry returns the same coupon: if the account already holds this sponsor's coupon, the function returns it with <code>already_issued = true</code> before it looks at any evidence.</li>
+  <li>The function returns three outcomes without adding error codes. A coupon row is success. An empty result covers a reached cap, an inactive sponsor and a campaign that is not live, and the route answers <code>CAP_REACHED</code>, which the screens show as "distribution ended". SQLSTATE 22023 becomes <code>INVALID</code> (HTTP 400) and an <code>ONBOARDING_REQUIRED</code> exception becomes HTTP 403.</li>
+  <li>The link opens in a new tab with the opener cleared, and the click is stored before the redirect leaves the site. Recording the click proves the fan tapped the link and says nothing about what they read on the sponsor's site.</li>
+</ul>
+
+<h2 id="issue"><span class="n">05</span>Deep dive: the issue transaction</h2>
+<p>This function went through the largest change of my work. In the first version the coupon was keyed by browser session. The function returned the session's existing coupon, or took a counter slot and inserted a new row in one statement. When I moved ownership to accounts (migration committed 18 August 2026) I rewrote it around locks and a binding step. The current shape, as I would write it in pseudocode:</p>
+<pre>lock the session row
+lock the account row
+require current terms version and both names        -&gt; else ONBOARDING_REQUIRED
+if the session is unbound:  bind it to this account
+elif it is bound to another account:  refuse
+find the campaign from the link row, lock it
+campaign live and not past its JST expiry date?      -&gt; else return nothing
+if this account already holds the sponsor's coupon:  return it (already_issued)
+if the start date has not arrived:  return nothing
+if the link is inactive:  refuse
+need view_end, then a later cta_click for this link  -&gt; else refuse
+one statement:
+  bump sponsor.issued_count  where issued_count &lt; cap and sponsor is active
+  insert the coupon with value and terms copied from the sponsor and expiry from the campaign
+  insert the "issued" event and the audit row</pre>
+<ul>
+  <li>Lock order: the session row is locked first and the account row second. The campaign row is locked before the status is read. That lock first appears in a migration I committed on 14 September 2026, and the migration gives no reason. A second tab of the same account either waits on the account row or finds the first tab's coupon. The integration test fires two sessions of one account at once and expects exactly one coupon, one counter increment and one <code>issued</code> event.</li>
+  <li>Enforcing the cap: the counter is raised by a single <code>update</code> with <code>issued_count &lt; cap</code> in its WHERE clause. Postgres locks the sponsor row for the duration, so concurrent claimants queue on it, and each one that finds the cap reached gets zero rows back. There is no separate read of the count to go stale. The test runs 20 accounts in parallel against a cap of 5 and checks 5 coupons, a counter of 5 and one <code>issued</code> event per coupon.</li>
+  <li>One-time binding: the first account to claim with a session binds that session to itself. A different account arriving with the same session is refused, and a trigger rejects any later change to a bound session, even from the service role. Without it one video view could pay for as many coupons as there are accounts on the phone. A second account has to rotate to a fresh session and watch again.</li>
+  <li>Terms on the coupon: discount, minimum purchase, terms text and expiry are copied onto the coupon at issue. An early review finding was that a manager who edits a sponsor's discount rewrites every coupon already issued. The scenario in the migration: 10 coupons used at JPY 500, the discount edited to 800, and the sponsor's CSV jumps from 5,000 to 8,000.</li>
+  <li>Final guards in the schema: <code>unique (sponsor_id, fan_user_id)</code> backs the idempotency, and a check constraint on the coupon rows keeps status and actor columns consistent (section 08).</li>
+</ul>
+
+<h2 id="identity"><span class="n">06</span>Deep dive: pricing anonymous identity</h2>
+<p>Watching is anonymous on purpose, so the browser's session ID can never prove a person. What I could do was make each new identity cost something and make each completion count once.</p>
+<h3>The watch-time gate</h3>
+<p>The gate compares the clock with the earliest <code>play_start</code> stored for the session and sponsor. It passes when the difference is at least <code>min(70 s, 80% of the video length)</code>, with a floor of one second, so a 60 second clip needs 48 seconds. The 70 s ceiling is the value the specification fixed against the 90 second sponsor video. The 80% rule is in my first commit, and the comment above it gives the reason: an admin can set a 30 second video, and with a flat 70 s nobody could ever get a coupon, so the ceiling is lowered only when the video is shorter. I did not record why 70 rather than 72. It fails closed on a lookup error, an unparsable time and a start time in the future. In production the client's "skip" flag is ignored, and an unset or unknown <code>APP_ENV</code> is treated as production. The gate only measures the delay between two events the client sends, as the limits section says.</p>
+<h3>Completions counted once</h3>
+<p>The first version inserted a new row for every <code>view_end</code> post, and the report counted rows, so 20 replays produced 20 completions on a sponsor report. I added a partial unique index on <code>(fan_session_id, sponsor_id)</code> for <code>view_end</code> only. The route catches the unique violation and answers 200, so a flaky-network retry looks like success. The new test posts the same completion 20 times and expects one row.</p>
+<p>The migration header is blunt about the limit: the index raises the price of a fake completion to two requests and a new session ID, and it does not close the hole, because the session ID is minted by the client. The actual rate limit is the cost of minting a new session.</p>
+<h3>The mint gate</h3>
+<p>That price is <code>upsert_fan_session_gated</code>. My first version inserted the session row and let the application charge the quota afterwards. When the quota refused, the row stayed. That caused two problems. Each refused request still wrote a row, so the table could grow at the attacker's request rate. Worse, the refused ID was now an existing session, and an existing session is never charged. An attacker could fire 200 IDs during a refusal window and spend them for free a minute later.</p>
+<p>The fix is one function. It inserts the session, tells an insert from an update with <code>xmax = 0</code>, charges the counter only for inserts, and deletes the row it just created when the count exceeds the limit. The counter stays raised. Rolling the call back would also roll back the increment, and then nobody would ever reach the limit. Existing sessions are not charged, so a fan who watches several videos does not use up their own quota. The old function is dropped in the same migration, and a <code>DO</code> block raises if it still exists, because a shorter signature tends to get called again.</p>
+<p>The hard ceiling is 20,000 new sessions per client address per minute. At a shared venue address that only guards against floods. Per-person limits come from account ownership and the per-sponsor cap.</p>
+<h3>Reporting the funnel</h3>
+<p>The funnel view counts distinct sessions for visits, plays and completions, and the report labels them as sessions. <code>page_view</code> and <code>play_start</code> keep every raw row, because the browser anti-drain test back-dates a <code>play_start</code> with a direct insert and a unique index would break it. The view counts distinct sessions instead, so inflating those two numbers takes new sessions, which the mint gate prices. The security report accepts that completions and link clicks can still be generated within the quotas.</p>
+
+<h2 id="otp"><span class="n">07</span>Deep dive: email codes and abuse limits</h2>
+<p>The OTP request leaves from a server action, so the managed auth service sees the host's address and never the fan's. Every per-IP limit it applies is one budget for the whole venue. Its default of 30 sign-in requests per 5 minutes per IP runs out around the 31st fan, and one attacker can spend the budget for everyone.</p>
+<p>On 17 September 2026 I changed the local auth configuration and wrote down the reasoning next to each number.</p>
+<div class="table-wrap">
+<table>
+  <colgroup><col style="width:46%"><col style="width:27%"><col></colgroup>
+  <thead><tr><th scope="col">Auth setting</th><th scope="col" class="num">Before</th><th scope="col" class="num">After</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Emails sent per hour</th><td class="num">100</td><td class="num">3,000</td></tr>
+    <tr><th scope="row">Sign-up and sign-in requests per 5 min per IP</th><td class="num">30</td><td class="num">5,000</td></tr>
+    <tr><th scope="row">Code verifications per 5 min per IP</th><td class="num">30</td><td class="num">5,000</td></tr>
+    <tr><th scope="row">Token refreshes per 5 min per IP</th><td class="num">150</td><td class="num">10,000</td></tr>
+    <tr><th scope="row">Code lifetime</th><td class="num">3,600 s</td><td class="num">600 s</td></tr>
+    <tr><th scope="row">Minimum gap between mails to one address</th><td class="num">1 s</td><td class="num">60 s</td></tr>
+    <tr><th scope="row">Back-office password minimum</th><td class="num">6</td><td class="num">12 plus character classes</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The last row follows from the others. The sign-in budget is one shared knob, so widening it for fans also widened password guessing against back-office accounts. Longer passwords with character classes buy that protection back. A shorter code lifetime and a 60 second resend gap narrow what the larger mail budget would otherwise allow. These values are in the local configuration file. The hosted project needs the same values entered in its dashboard, and I could not verify that.</p>
+<p>The same commit added the application's own quotas, because the app is the only layer that sees an email address:</p>
+<ul>
+  <li><code>otp-request</code>: 5 per 5 minutes per client address and email, plus a flood bucket of 6,000 per address.</li>
+  <li><code>otp-verify</code>: 10 per 5 minutes per client address and email, plus 10,000 per address.</li>
+</ul>
+<p>A code is guessable only in the sense of 1 in a million. With 10 attempts per window and a 600 second life, one client and email pair can try about 20 codes before the code dies, roughly 2 in 100,000. The key is the pair, so an attacker with many addresses multiplies that number. A quota on the email alone would stop it, and it would also let anyone lock a fan out. I kept the pair and recorded the weakness.</p>
+<p>The same commit retuned the other quotas for a shared address. Buckets are named by an HMAC of the key, kind and value, so no address or email is stored.</p>
+<div class="table-wrap">
+<table>
+  <colgroup><col style="width:34%"><col><col></colgroup>
+  <thead><tr><th scope="col">Quota (per minute unless noted)</th><th scope="col" class="num">Per account or session, before → after</th><th scope="col" class="num">Per IP, before → after</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Coupon issue</th><td class="num">5 → 20</td><td class="num">800 → 20,000</td></tr>
+    <tr><th scope="row">Events</th><td class="num">30 → 60</td><td class="num">2,000 → 30,000</td></tr>
+    <tr><th scope="row">Coupon use</th><td class="num">20 → 120</td><td class="num">300 → 20,000</td></tr>
+    <tr><th scope="row">Coupon read</th><td class="num">60 → 120</td><td class="num">300 → 30,000</td></tr>
+    <tr><th scope="row">QR display</th><td class="num">20 → 60</td><td class="num">300 → 20,000</td></tr>
+    <tr><th scope="row">Failed logins, per 5 minutes</th><td class="num">10 → 30</td><td class="num">1,000 → 3,000</td></tr>
+    <tr><th scope="row">New sessions per IP</th><td class="num">n/a</td><td class="num">hard ceiling 3,000 → 20,000, warning at 60 → 3,000</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">Source: the quota constants before and after the 17 September 2026 commit. The IP column is derived from an assumed peak of 2,000 fans. No venue measurement backs that peak.</p>
+<h3>A counter that guessers could outrun</h3>
+<p>The login back-off first read the failure count in one query, verified the password, and then raised the count. Ten parallel requests all read the same old count, all got the same short delay and all verified at full speed, so an attacker got as many unthrottled guesses as they could send in parallel. I added <code>consume_rate_limit</code>, which returns the count from the same <code>insert ... on conflict do update ... returning</code> statement, so the delay is derived from the value that this request just produced. The login quota counts failures only, keyed by email, because staff share a network and one typist should not lock a counter for the shift.</p>
+<h3>The counter I deleted</h3>
+<p>The first release guarded redemption with a four-digit sponsor PIN, which has 10,000 combinations. Its lockout allowed 5 failures in a 10 minute window and then locked for 15 minutes. The same bug appeared there first: the route read the lockout, checked the PIN and counted afterwards. I replaced the counting function with <code>consume_pin_attempt</code>, which spends an attempt before the PIN is checked behind a row lock. Three more migrations followed (<code>refund_pin_attempt</code>, <code>pin_attempt_generation</code> and <code>pin_refund_clears_stale_lock</code>), each fixing a hole left by the one before: refunding an attempt after an infrastructure error, identifying the window a refund belongs to so a late refund cannot erase another request's failure, and clearing a lock that the refund had left stale.</p>
+<p>The design mock-ups disagreed about the PIN: one page said it was gone and another still required it. I recorded the decision in the Phase 3 plan. One migration drops ten functions and tables, and the environment variable, messages, tests and PIN error codes go in the same release. Staff are signed in and have a role, so the actor is known without a shared secret. The migration refuses to run unless 17 named tables are empty. Its header says all application data at that point was test data that had to be reset first, which is why an empty-table guard was possible. Its down script raises an error that says to restore the pre-cutover backup.</p>
+
+<h2 id="redemption"><span class="n">08</span>Deep dive: one-time redemption and the staff flow</h2>
+<figure>
+<p class="scroll-hint" aria-hidden="true">Scroll sideways to see the full diagram →</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1000 500" style="min-width:1000px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="state-title state-desc">
+  <title id="state-title">Coupon states</title>
+  <desc id="state-desc">A coupon is issued, then used by exactly one of the fan or staff paths. A manager can invalidate an issued or used coupon and reinstate a used or invalid one. Expiry is derived from the JST date.</desc>
+  <defs>
+    <marker id="state-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+    <marker id="state-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+  <path d="M 300 206 L 552 206 Q 560 206 560 198 L 560 148 Q 560 140 568 140 L 698 140" fill="none" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#state-arrow-accent)"/>
+  <rect x="355" y="186" width="142" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="359" y="195" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">FAN OR STAFF · ONE WINNER</text>
+  <path d="M 698 164 L 618 164 Q 610 164 610 172 L 610 238 Q 610 246 602 246 L 302 246" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#state-arrow)"/>
+  <rect x="372" y="226" width="158" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="376" y="235" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">REINSTATE · MANAGER · REASON</text>
+  <path d="M 290 270 L 290 332 Q 290 340 298 340 L 698 340" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#state-arrow)"/>
+  <rect x="446" y="320" width="94" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="450" y="329" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">MANAGER · REASON</text>
+  <path d="M 698 364 L 258 364 Q 250 364 250 356 L 250 272" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#state-arrow)"/>
+  <rect x="430" y="368" width="57" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="434" y="377" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">REINSTATE</text>
+  <line x1="780" y1="182" x2="780" y2="298" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#state-arrow)"/>
+  <rect x="788" y="232" width="137" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="792" y="241" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">MANAGER · USE TRACE KEPT</text>
+  <line x1="130" y1="272" x2="130" y2="348" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#state-arrow)"/>
+  <rect x="138" y="302" width="68" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="142" y="311" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">DATE PASSES</text>
+  <g>
+    <rect x="60" y="190" width="240" height="80" rx="6" fill="#f5f5f5"/>
+    <rect x="60" y="190" width="240" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+    <rect x="68" y="196" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/>
+    <text x="88" y="205" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+    <text x="180" y="226" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Issued</text>
+    <text x="180" y="242" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">usable through the expiry date (JST)</text>
+    <text x="180" y="256" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">value and terms frozen at issue</text>
+  </g>
+  <g>
+    <rect x="700" y="100" width="240" height="80" rx="6" fill="#f5f5f5"/>
+    <rect x="700" y="100" width="240" height="80" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.2"/>
+    <rect x="708" y="106" width="40" height="12" rx="2" fill="none" stroke="rgba(235,108,54,0.5)" stroke-width="0.8"/>
+    <text x="728" y="115" fill="#eb6c36" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+    <text x="820" y="136" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Used</text>
+    <text x="820" y="152" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">fan_self · staff_qr · staff_manual</text>
+    <text x="820" y="166" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">exactly one actor column set</text>
+  </g>
+  <g>
+    <rect x="700" y="300" width="240" height="80" rx="6" fill="#f5f5f5"/>
+    <rect x="700" y="300" width="240" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+    <rect x="708" y="306" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/>
+    <text x="728" y="315" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+    <text x="820" y="336" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Invalid</text>
+    <text x="820" y="352" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">disabled by a manager</text>
+    <text x="820" y="366" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">reason required · audited</text>
+  </g>
+  <g>
+    <rect x="60" y="350" width="150" height="64" rx="6" fill="#f5f5f5"/>
+    <rect x="60" y="350" width="150" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+    <rect x="68" y="356" width="51" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.3)" stroke-width="0.8"/>
+    <text x="93.5" y="365" fill="#7a8399" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DERIVED</text>
+    <text x="135" y="386" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Expired</text>
+    <text x="135" y="402" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">from the JST date</text>
+  </g>
+  <line x1="40" y1="450" x2="1020" y2="450" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+  <text x="40" y="474" fill="#2d3142" font-size="8" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+  <rect x="104" y="465" width="14" height="10" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36"/>
+  <text x="124" y="474" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Atomic transition</text>
+  <rect x="233" y="465" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142"/>
+  <text x="253" y="474" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Stored state</text>
+  <rect x="337" y="465" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)"/>
+  <text x="357" y="474" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Derived state</text>
+  <line x1="446" y1="470" x2="466" y2="470" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#state-arrow)"/>
+  <text x="474" y="474" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Request</text>
+  <line x1="534" y1="470" x2="554" y2="470" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#state-arrow)"/>
+  <text x="562" y="474" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Time</text>
+</svg>
+</div>
+<figcaption>Expiry is derived from the coupon's expiry date in Japan Standard Time, inclusive of that day. The date check is part of the redeem statement.</figcaption>
+</figure>
+<p>Redemption is one SQL statement built from common table expressions. The first expression checks that the actor is an active staff member or manager. The second maps the client's <code>qr</code> or <code>manual</code> to <code>staff_qr</code> or <code>staff_manual</code>, and anything else maps to nothing. The third is the <code>update</code>, which matches only a coupon with <code>status = 'issued'</code> and a JST date no later than its expiry. The event row and the audit row are inserted from the rows the update returned. A request that loses a race re-evaluates the WHERE clause after the winner commits, finds a used coupon and returns zero rows.</p>
+<ul>
+  <li>A check constraint allows a used coupon to carry exactly one of <code>redeemed_by</code> (staff) or <code>used_by_fan_user_id</code> (the owner), and the fan column must equal the coupon's owner. An integration test tries five contradictory updates and expects check-violation 23514 for each.</li>
+  <li>The owner can confirm use on their own phone in front of staff, through <code>use_coupon_by_fan</code>, which is its own function with the same shape, so the fan and the counter can race on one coupon. A test fires both at the same coupon and expects one winner, one actor column set and one <code>used</code> event. Another test sends 10 staff requests for one coupon and expects one success.</li>
+  <li>After a zero-row result the route reads the coupon again and answers <code>ALREADY_USED</code> (409, with the time), <code>EXPIRED</code>, <code>INVALID</code> or <code>NOT_FOUND</code>, and writes a <code>redeem_attempt_failed</code> event. That is what the losing screen shows.</li>
+  <li>The staff request path runs the origin check, the active staff or manager role in the staff session, a quota of 120 per minute per client and staff account, a coupon ID pattern check, a team scope check that the other engineer added later (a coupon outside the staff member's teams answers 404), then a strict body. The QR holds only the app URL and the coupon ID. The scanner accepts a bare ID or a URL on the app's own origin with a <code>cp</code> parameter, and returns nothing for anything else.</li>
+  <li>The first version drew six-digit fallback codes from a sequence starting at 1. I replaced it on 24 September 2026. The function takes three random bytes, throws away values of 16,000,000 and above, and takes the rest modulo 1,000,000. Because 16,000,000 is exactly 16 times 1,000,000, every code is equally likely. An advisory lock serialises code allocation, and the unique constraint stays as the last guard, as the migration comment says. The code only finds a coupon. Staff authentication is still required.</li>
+  <li>Invalidate and reinstate check the manager role inside the function, so a caller with the service role cannot skip it. A reinstated coupon keeps its old <code>used</code> event, so the history stays true.</li>
+</ul>
+
+<h2 id="integrity"><span class="n">09</span>Security and data integrity</h2>
+<div class="table-wrap">
+<table>
+  <colgroup><col style="width:30%"><col></colgroup>
+  <thead><tr><th scope="col">Threat</th><th scope="col">Control</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Reading or writing tables through the public API</th><td>All privileges on public tables and sequences are revoked from the anonymous and signed-in roles, with default privileges altered so future tables inherit that. An integration test enumerates privileges for both roles. The migration notes that row-level security does not cover <code>TRUNCATE</code>.</td></tr>
+    <tr><th scope="row">Cross-site requests on cookie sessions</th><td>Mutations require an <code>Origin</code> header equal to the configured origin or the request's own origin. A missing header is a refusal.</td></tr>
+    <tr><th scope="row">Oversized or malformed bodies</th><td>The reader counts streamed bytes against a 4 KB limit even when <code>Content-Length</code> is missing or understated. Schemas are strict, so unknown fields fail.</td></tr>
+    <tr><th scope="row">Open redirect after sign-in</th><td>The return path must start with a single slash, contain no backslash, <code>%5c</code> or control character, and resolve to the same origin when parsed against a dummy base.</td></tr>
+    <tr><th scope="row">Spreadsheet formula injection in exports</th><td>A cell starting with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, tab or CR is prefixed with a quote, then quoted by RFC 4180 rules.</td></tr>
+    <tr><th scope="row">Editing or hiding history</th><td>The audit table has update, delete and truncate revoked from the service role, plus a trigger that raises <code>AUDIT_LOG_APPEND_ONLY</code>. An insert trigger copies the actor's role from the staff table and rejects metadata that is nested or has keys such as <code>ip</code>, <code>email</code>, <code>token</code> or <code>fan_session_id</code>.</td></tr>
+    <tr><th scope="row">Personal data</th><td>Email stays in the auth service. Names live only in the fan profile table. Reports show a Fan ID of 16 random hex digits. Rate buckets are HMACs. Logs never carry email, code, IP address or session ID.</td></tr>
+    <tr><th scope="row">Losing history by deleting an account</th><td>Foreign keys from coupons, events and audit rows to the profile are <code>ON DELETE RESTRICT</code>. Deletion goes through a support procedure.</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>What a sponsor report counts</h3>
+<p>Two of my fixes here came from reviewing my own reports. The first funnel view counted coupons whose status was <code>used</code>. A manager's reinstate sets the status back to <code>issued</code> while keeping the <code>used</code> event, so a redemption that really happened at the counter vanished from the sponsor's usage and the money figure. The view now counts distinct coupon IDs that have a <code>used</code> event. Distinct matters because redeem, reinstate and redeem again makes two events for one coupon, and counting rows would push the usage rate over 100%. It also excludes invalid coupons, because a manager can invalidate a used coupon after finding fraud and events cannot be deleted, so without the exclusion that overcount could never be corrected. Money is the sum of the discount copied onto each coupon at issue.</p>
+<p>The second was an attribution error. After a reinstate, the coupon lists and the CSV still showed the use method, and the user detail screen showed the staff member's real name against a coupon that was unused again. The queries now show those two fields only for coupons that are currently used or invalid, and an invalidated coupon keeps its trace.</p>
+<p>The audit export is manager-only and reads in batches of 1,000. It stops at 20,000 rows and only the server log records the cut. I did not record why 20,000.</p>
+
+<h2 id="decisions"><span class="n">10</span>Key engineering decisions</h2>
+<div class="table-wrap">
+<table>
+  <colgroup><col style="width:24%"><col style="width:24%"><col></colgroup>
+  <thead><tr><th scope="col">Decision</th><th scope="col">Rejected alternative</th><th scope="col">Reason</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Coupon belongs to a signed-in account</th><td>Coupon owned by the browser session ID, as in the first version</td><td>Session IDs are free to mint and live in local storage. An account is the only identity the coupon can follow across devices.</td></tr>
+    <tr><th scope="row">One function decides, with row locks</th><td>Checks in the route, then an insert</td><td>Two requests interleave between a check and a write. The counter update carries the cap in its WHERE clause, so the check and the write are one operation.</td></tr>
+    <tr><th scope="row">Bind a session to the first claiming account</th><td>Accept any account holding the same evidence</td><td>One video view would fund many coupons on the same phone.</td></tr>
+    <tr><th scope="row">Delete the refused session row, keep the counter</th><td>Roll the whole call back with an exception</td><td>A rollback undoes the counter increment, and then nobody is ever throttled.</td></tr>
+    <tr><th scope="row">Return the count from the same upsert</th><td>Read the count, verify, then increment</td><td>Parallel requests read the same count and slip past the attempt limit together.</td></tr>
+    <tr><th scope="row">Delete the PIN</th><td>Keep patching the lockout counter</td><td>Four migrations on one counter, a four-digit secret, and a signed-in staff role that already identifies the actor.</td></tr>
+    <tr><th scope="row">Count distinct <code>used</code> events, minus invalid coupons</th><td>Count <code>status = 'used'</code>, or all event rows</td><td>Reinstate would erase real redemptions. Raw rows double-count a redeem-reinstate-redeem sequence.</td></tr>
+    <tr><th scope="row">Random six-digit code with a lock and unique constraint</th><td>A sequence from 1</td><td>Sequential codes leak issue order and are easy to guess near a known code.</td></tr>
+    <tr><th scope="row">Quota ceilings from a 2,000-fan peak</th><td>Per-person defaults</td><td>One NAT serves the whole crowd and the counter staff. A per-person number would block the venue.</td></tr>
+    <tr><th scope="row">Roll forward, with a down script that raises</th><td>A lossy down migration</td><td>Account-owned data cannot be mapped back to session ownership, so rolling back a bad cutover means restoring a verified backup.</td></tr>
+    <tr><th scope="row">Wrap migration locks in a <code>DO</code> block</th><td>Own <code>begin</code> and <code>commit</code> lines</td><td>The inner <code>commit</code> ends the migration runner's transaction, so later migrations lose their rollback. An earlier version of that migration had its own <code>begin</code> and <code>commit</code>. The header says an independent review blocked it and records the check: open a transaction, nest <code>begin</code>, <code>commit</code>, insert, then <code>rollback</code> reports no transaction in progress and three rows survive.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="verification"><span class="n">11</span>How it is verified</h2>
+<div class="cards">
+  <div class="card"><h3><span class="dot accent"></span>Recorded totals</h3><p>The security report I wrote on 3 September 2026 records 931 unit tests in 94 files, 155 integration tests in 31 files, 54 local browser tests, 16 production-mode browser tests and 12 device-matrix checks, plus lint, typecheck, dependency audit and build. I did not re-run them for this page.</p></div>
+  <div class="card"><h3><span class="dot ink"></span>Races fired at the real database</h3><p>The integration tests call the functions in parallel against a local Supabase stack: 20 claims against a cap of 5, 10 staff redeems of one coupon, a fan against staff, two sessions of one account, 20 replays of a completion. Eight tests pin the mint gate, including the two regressions from the first version.</p></div>
+  <div class="card"><h3><span class="dot"></span>Migration round trips</h3><p>The repository has 20 round-trip test files, 18 of which I added first. I spot-checked two while writing this page: they apply the down script, take a JSON fingerprint of the schema, apply the up script again and compare. They run only when an environment flag allows destructive tests.</p></div>
+</div>
+<p>At the latest commit the repository holds about 2,200 unit and contract test cases in 287 files, about 260 integration cases in 59 files and about 100 browser tests in 30 specs. I counted <code>test(</code> and <code>it(</code> calls, so parameterised cases count once, and the totals include the second engineer's work. By first-added commit, I wrote 51 of the 59 integration files and 28 of the 30 browser specs.</p>
+<p>The integration helpers refuse to run SQL unless the Docker endpoint is the project's own local context. Test users must be registered as disposable identities before a cleanup will delete them.</p>
+
+<h2 id="role"><span class="n">12</span>My role</h2>
+<p>Two engineers worked on this repository. My commits run from 10 August 2026 to 2 November 2026: 58 commits of my own work, plus 38 merge commits for pull requests. The other engineer's first commit is dated 19 October and they wrote 114 commits, including 42 of the 97 migrations. The history starts with a 327-file initial commit of mine that already contained 26 migrations, so the earlier design work is visible only as that squash.</p>
+<ul>
+  <li><b>Designed and wrote:</b> the schema, the issue, redeem, fan-use, invalidate and reinstate functions, the rate-limit and session-mint functions, the append-only audit design, the data API lock-down, and the migrations around them (55 of 97).</li>
+  <li><b>Wrote the request layer:</b> the origin guard, the body reader, the quota constants, the coupon redeem route, most of the issue and use routes, the watch-time gate, CSV escaping and the CI and deploy workflows.</li>
+  <li><b>Led the move to account ownership</b> from 17 August, including the cutover and the removal of the PIN, then the consent and name onboarding in early September.</li>
+  <li><b>Started the email code flow and its quotas.</b> The other engineer later added password sign-in, account classification and quota refunds on top of it.</li>
+  <li><b>Wrote the specification set:</b> ten English documents covering rules, data model, architecture, standards and operations, plus the security report. </li>
+  <li><b>Contributed to</b> the fan and staff screens, rebuilt against the design prototypes in September.</li>
+</ul>
+<p>The team scoping, surveys, fan password login and the batch redemption flow with pending records are the other engineer's work. I have not reviewed that code for this page and I do not describe it.</p>
+
+<h2 id="limits"><span class="n">13</span>Limits and next steps</h2>
+<ul>
+  <li><b>Client-reported events.</b> The browser reports video completion and link clicks. The watch-time gate proves that two events were some seconds apart. A scripted client can still produce them within the quotas, and the funnel records events from browsers and says nothing about how many people watched.</li>
+  <li><b>The OTP quota is per client address and email.</b> A distributed attacker multiplies the guess budget, and the hosted auth limits and CAPTCHA settings are the next layer. I did not inspect them.</li>
+  <li><b>The 2,000-fan peak is a design figure.</b> No measurement from a real venue backs it. The issue function locks the campaign row, so claims on one campaign queue behind each other, and I have not measured how that behaves at that peak or tried an alternative.</li>
+  <li><b>A coupon is spent by whoever shows it.</b> The QR and code are not bound to a device. Counter staff and the fan's confirmation are the control.</li>
+  <li><b>The code allocation loop has no attempt limit.</b> It retries until it finds an unused code, and codes are never recycled, so a database holding close to a million coupons would make it spin. The design ceiling is 2,000 coupons per campaign.</li>
+  <li><b>Failed redemption attempts are logged after the fact.</b> The route writes the <code>redeem_attempt_failed</code> event outside the transaction. If that insert fails, only a log line remains.</li>
+  <li><b>The audit export truncates at 20,000 rows</b> and only the server log records the cut.</li>
+  <li><b>The sponsor cap constraint covers the configured cap.</b> A check constraint keeps <code>coupon_cap</code> between 0 and 200. Nothing in the schema checks <code>issued_count</code> against it. The real ceiling on issued coupons is the <code>issued_count &lt; cap</code> condition in the counter update, and I did not record whether leaving out a second constraint was deliberate.</li>
+  <li><b>Concurrency tests are probabilistic.</b> They fire 10 to 20 parallel calls. They catch a missing lock on most runs and cannot prove its absence.</li>
+  <li><b>Not done at my last commit:</b> cloud rollout of the account-owned schema, real email delivery through the mail relay, hosted rate-limit settings, and a test on the venue network with counter devices. The security report lists eight sign-off conditions and does not claim production readiness. They include a verified pre-cutover backup before the reset, a green gate on the exact release commit, real email delivery through custom SMTP, and a test on venue Wi-Fi with counter devices. Data retention length, export procedure and a named support owner were still open.</li>
+</ul>
+
+<footer>Sponsor Activation · technical proposal · © 2026 Huy Văn · CC BY 4.0</footer>
+</main>
+
+</body>
+</html>
